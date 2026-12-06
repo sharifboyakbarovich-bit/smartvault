@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartVault</title>
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --navy-light: #2E4470;
+    --black: #111111;
+    --gray: #5A6070;
+    --line: #E4E7EE;
+    --bg: #FFFFFF;
+    --soft: #F6F7FA;
+    --danger: #8B1E2D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--black); background: var(--bg); line-height: 1.5; }
+  a { color: var(--navy); text-decoration: none; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+  header .container { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .logo { font-weight: 800; font-size: 1.15rem; color: var(--navy); }
+  nav a { margin-left: 20px; color: var(--black); font-size: 0.92rem; }
+  nav a:hover { color: var(--navy); }
+
+  .hero { padding: 64px 0 40px; text-align: center; }
+  .hero h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); color: var(--navy); line-height: 1.2; margin-bottom: 14px; }
+  .hero p { color: var(--gray); font-size: 1.05rem; max-width: 620px; margin: 0 auto; }
+  .accent { width: 56px; height: 4px; background: var(--black); margin: 0 auto 24px; border-radius: 2px; }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  section.alt { background: var(--soft); }
+  h2 { font-size: 1.6rem; color: var(--navy); margin-bottom: 6px; }
+  h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: 10px; }
+  .sub { color: var(--gray); margin-bottom: 28px; font-size: 0.97rem; }
+
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .stack { display: flex; flex-direction: column; gap: 22px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+
+  .kpi { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 10px; padding: 16px 18px; }
+  .kpi span { display: block; font-size: 0.82rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi strong { display: block; font-size: 1.35rem; color: var(--navy); margin-top: 4px; }
+  .kpi.dark { border-left-color: var(--black); }
+  .kpi.dark strong { color: var(--black); }
+  .kpi.neg strong { color: var(--danger); }
+
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; margin-bottom: 18px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; color: var(--black); background: #fff;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .btn { background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 8px; border: none; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--navy-light); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1px solid var(--line); }
+  .btn.ghost:hover { background: var(--soft); }
+  .btn.small { padding: 5px 10px; font-size: 0.85rem; }
+  .btn.del { background: #fff; color: var(--danger); border: 1px solid var(--line); padding: 4px 10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gray); font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .empty { color: var(--gray); font-size: 0.93rem; padding: 14px 0; }
+  .muted { color: var(--gray); font-size: 0.85rem; }
+
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 8px 0 6px; }
+  .bar > div { height: 100%; background: var(--navy); border-radius: 4px; }
+
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .goal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .goal-actions { display: flex; gap: 8px; }
+
+  .note { border-left: 3px solid var(--navy); background: var(--soft); padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; }
+  .note p { white-space: pre-wrap; font-size: 0.95rem; margin-bottom: 6px; }
+  .note .row { display: flex; justify-content: space-between; align-items: center; }
+
+  .result-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+  .result-line:last-child { border-bottom: none; }
+  .result-line strong { color: var(--navy); }
+
+  .articles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .article { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: block; color: var(--black); }
+  .article .tag { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .article h3 { margin: 8px 0; }
+  .article p { color: var(--gray); font-size: 0.92rem; }
+
+  .status { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .status.show { opacity: 1; }
+
+  footer { padding: 28px 0; border-top: 1px solid var(--line); color: var(--gray); font-size: 0.88rem; text-align: center; }
+
+  @media (max-width: 760px) {
+    .two { grid-template-columns: 1fr; }
+    nav a { margin-left: 12px; font-size: 0.82rem; }
+    .panel { padding: 18px; }
+    th, td { padding: 8px 4px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="logo">SmartVault</div>
+    <nav>
+      <a href="#boshqaruv">Boshqaruv</a>
+      <a href="#kunlik">Kunlik</a>
+      <a href="#jamgarma">Jamg'arma</a>
+      <a href="#eslatmalar">Eslatmalar</a>
+      <a href="#maqolalar">Maqolalar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero container">
+    <div class="accent"></div>
+    <h1>Pulingizni boshqaring,<br>kelajagingizni rejalashtiring</h1>
+    <p>Oylik byudjet, kunlik xarajatlar, jamg'armalar va eslatmalar bir joyda. Ma'lumotlar shu qurilmada saqlanadi.</p>
+  </div>
+
+  <!-- BOSHQARUV -->
+  <section id="boshqaruv" class="alt">
+    <div class="container">
+      <h2>Oylik boshqaruv</h2>
+      <p class="sub">Daromad va doimiy xarajatlarni kiriting. Kunlik xarajatlar avtomatik hisobga olinadi.</p>
+      <div class="panel" style="margin-bottom:18px">
+        <div class="form">
+          <div class="field"><label for="income">Oylik daromad (so'm)</label><input type="number" id="income" min="0"></div>
+          <div class="field"><label for="fixed">Doimiy xarajatlar (so'm)</label><input type="number" id="fixed" min="0"></div>
+        </div>
+      </div>
+      <div class="grid3" id="kpis"></div>
+    </div>
+  </section>
+
+  <!-- KUNLIK XARAJATLAR -->
+  <section id="kunlik">
+    <div class="container stack">
+      <div>
+        <h2>Kunlik xarajatlar</h2>
+        <p class="sub">Har bir xarajatni yozib boring. Shu oydagi jami qolgan summadan ayriladi.</p>
+      </div>
+      <div class="panel">
+        <div class="form">
+          <div class="field"><label for="d-date">Sana</label><input type="date" id="d-date"></div>
+          <div class="field"><label for="d-cat">Kategoriya</label>
+            <select id="d-cat">
+              <option>Oziq-ovqat</option>
+              <option>Transport</option>
+              <option>Kommunal</option>
+              <option>Kiyim</option>
+              <option>Salomatlik</option>
+              <option>Ko'ngilochar</option>
+              <option>Boshqa</option>
+            </select>
+          </div>
+          <div class="field"><label for="d-amount">Summa (so'm)</label><input type="number" id="d-amount" min="0"></div>
+          <div class="field"><label for="d-note">Izoh</label><input type="text" id="d-note" placeholder="Masalan: tushlik"></div>
+          <div><button class="btn" id="d-add">Qo'shish</button></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Sana</th><th>Kategoriya</th><th>Izoh</th><th class="num">Summa</th><th></th></tr></thead>
+            <tbody id="d-list"></tbody>
+          </table>
+        </div>
+        <div id="d-empty" class="empty" style="display:none">Hozircha xarajat yo'q.</div>
+      </div>
+      <div class="panel">
+        <h3>Shu oy kategoriyalar bo'yicha</h3>
+        <div id="d-cats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JAMG'ARMA -->
+  <section id="jamgarma" class="alt">
+    <div class="container two">
+      <div class="panel">
+        <h2 style="margin-bottom:6px">Jamg'arma maqsadlari</h2>
+        <p class="sub" style="margin-bottom:18px">Har bir jamg'arma uchun maqsad qo'ying va muntazam qo'shib boring.</p>
+        <div class="form" style="grid-template-columns: 1fr 1fr;">
+          <div class="field" style="grid-column: span 2"><label for="g-name">Nomi</label><input type="text" id="g-name" placeholder="Masalan: Favqulodda fond"></div>
+          <div class="field"><label for="g-target">Maqsad (so'm)</label><input type="number" id="g-target" min="0"></div>
+          <div class="field"><label for="g-saved">Hozir bor (so'm)</label><input type="number" id="g-saved" min="0"></div>
+          <div class="field"><label for="g-monthly">Oylik qo'shim (so'm)</label><input type="number" id="g-monthly" min="0"></div>
+          <div><button class="btn" id="g-add">Qo'shish</button></div>
+        </div>
+        <div id="g-list"></div>
+        <div id="g-empty" class="empty" style="display:none">Hozircha jamg'arma maqsadi yo'q.</div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-bottom:6px">Foiz bilan o'sish</h2>
+        <p class="sub" style="margin-bottom:18px">Bank depoziti yoki boshqa jamg'arma uchun oylik foiz hisobi.</p>
+        <div class="form" style="grid-template-columns: 1fr 1fr;">
+          <div class="field"><label for="c-p">Boshlang'ich summa</label><input type="number" id="c-p" value="10000000" min="0"></div>
+          <div class="field"><label for="c-m">Oylik qo'shim</label><input type="number" id="c-m" value="1000000" min="0"></div>
+          <div class="field"><label for="c-r">Yillik foiz (%)</label><input type="number" id="c-r" value="18" min="0" step="0.1"></div>
+          <div class="field"><label for="c-y">Yillar</label><input type="number" id="c-y" value="3" min="1" max="50"></div>
+        </div>
+        <div class="result-line"><span>Kiritilgan jami</span><strong id="c-inv">0 so'm</strong></div>
+        <div class="result-line"><span>Foyda</span><strong id="c-gain">0 so'm</strong></div>
+        <div class="result-line"><span>Kelajakdagi summa</span><strong id="c-fv">0 so'm</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESLATMALAR -->
+  <section id="eslatmalar">
+    <div class="container two">
+      <div class="panel">
+        <h2 style="margin-bottom:6px">Eslatmalar</h2>
+        <p class="sub" style="margin-bottom:18px">Reja, g'oya va muhim qarorlarni yozib qoldiring.</p>
+        <div class="field" style="margin-bottom:12px"><label for="n-text">Yangi eslatma</label><textarea id="n-text" placeholder="Masalan: Oyning oxirida kredit kartani to'lash"></textarea></div>
+        <button class="btn" id="n-add">Saqlash</button>
+      </div>
+      <div class="panel">
+        <h3>Saqlangan eslatmalar</h3>
+        <div id="n-list"></div>
+        <div id="n-empty" class="empty" style="display:none">Hozircha eslatma yo'q.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAQOLALAR -->
+  <section id="maqolalar" class="alt">
+    <div class="container">
+      <h2>So'nggi maqolalar</h2>
+      <p class="sub">Qisqa va amaliy maslahatlar.</p>
+      <div class="articles">
+        <a class="article" href="#">
+          <div class="tag">Byudjet</div>
+          <h3>50/30/20 qoidasi nima?</h3>
+          <p>Daromadni ehtiyoj, istak va jamg'arma o'rtasida taqsimlashning oddiy usuli.</p>
+        </a>
+        <a class="article" href="#">
+          <div class="tag">Jamg'arma</div>
+          <h3>Favqulodda zaxira fondi qancha bo'lishi kerak?</h3>
+          <p>Kutilmagan xarajatlarga tayyor bo'lish uchun qadamma-qadam reja.</p>
+        </a>
+        <a class="article" href="#">
+          <div class="tag">Investitsiya</div>
+          <h3>Yangi boshlovchilar uchun asoslar</h3>
+          <p>Xavfni kamaytirish va uzoq muddatli o'sish uchun birinchi qarorlar.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© 2026 SmartVault. Ma'lumotlar ushbu qurilmada saqlanadi.</div>
+</footer>
+
+<div class="status" id="status">Saqlandi</div>
+
+<script>
+(function () {
+  const KEY = 'shaxsiy-moliya-v2';
+  let S = { income: 8000000, fixed: 5500000, daily: [], goals: [], notes: [] };
+
+  const $ = id => document.getElementById(id);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const pad = n => String(n).padStart(2, '0');
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const monthStr = () => todayStr().slice(0, 7);
+  const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + " so'm";
+  const num = v => Math.max(0, parseFloat(v) || 0);
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function flash(msg) {
+    const s = $('status');
+    s.textContent = msg;
+    s.classList.add('show');
+    clearTimeout(flash.t);
+    flash.t = setTimeout(() => s.classList.remove('show'), 1400);
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) S = Object.assign(S, JSON.parse(raw));
+    } catch (e) { /* storage unavailable: start from defaults */ }
+  }
+
+  function save(msg) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+      if (msg) flash(msg);
+    } catch (e) {
+      flash("Saqlab bo'lmadi");
+    }
+  }
+
+  function monthDaily() {
+    return S.daily.filter(x => x.date.startsWith(monthStr()));
+  }
+
+  /* ---------- Boshqaruv ---------- */
+  function renderKpis() {
+    const dailyTotal = monthDaily().reduce((s, x) => s + x.amount, 0);
+    const left = S.income - S.fixed - dailyTotal;
+    const rate = S.income > 0 ? (left / S.income) * 100 : 0;
+    const items = [
+      { label: 'Oylik daromad', value: fmt(S.income) },
+      { label: 'Doimiy xarajat', value: fmt(S.fixed) },
+      { label: 'Kunlik xarajat (shu oy)', value: fmt(dailyTotal) },
+      { label: 'Qolgan summa', value: fmt(left), cls: left < 0 ? 'neg' : '' },
+      { label: 'Jamg\'arma foizi', value: rate.toFixed(1) + '%', cls: 'dark' },
+      { label: 'Yillik jamg\'arma (taxminiy)', value: fmt(Math.max(0, left) * 12), cls: 'dark' }
+    ];
+    const wrap = $('kpis');
+    wrap.textContent = '';
+    items.forEach(it => {
+      const box = el('div', 'kpi ' + (it.cls || ''));
+      box.append(el('span', '', it.label), el('strong', '', it.value));
+      wrap.append(box);
+    });
+  }
+
+  $('income').value = S.income;
+  $('fixed').value = S.fixed;
+  $('income').addEventListener('input', e => { S.income = num(e.target.value); save(); renderKpis(); renderCompound(); });
+  $('fixed').addEventListener('input', e => { S.fixed = num(e.target.value); save(); renderKpis(); });
+
+  /* ---------- Kunlik xarajatlar ---------- */
+  function renderDaily() {
+    const list = $('d-list');
+    list.textContent = '';
+    const rows = S.daily.slice().sort((a, b) => b.date.localeCompare(a.date));
+    $('d-empty').style.display = rows.length ? 'none' : 'block';
+    rows.forEach(x => {
+      const tr = el('tr');
+      tr.append(
+        el('td', '', x.date),
+        el('td', '', x.cat),
+        el('td', 'muted', x.note || '—'),
+        el('td', 'num', fmt(x.amount))
+      );
+      const td = el('td', 'num');
+      const del = el('button', 'btn del', '×');
+      del.addEventListener('click', () => {
+        S.daily = S.daily.filter(d => d.id !== x.id);
+        save('O\'chirildi'); renderDaily(); renderKpis(); renderCats();
+      });
+      td.append(del);
+      tr.append(td);
+      list.append(tr);
+    });
+    renderCats();
+  }
+
+  function renderCats() {
+    const box = $('d-cats');
+    box.textContent = '';
+    const totals = {};
+    monthDaily().forEach(x => { totals[x.cat] = (totals[x.cat] || 0) + x.amount; });
+    const keys = Object.keys(totals).sort((a, b) => totals[b] - totals[a]);
+    if (!keys.length) { box.append(el('div', 'empty', 'Bu oy hali xarajat yo\'q.')); return; }
+    const max = Math.max(...keys.map(k => totals[k]));
+    keys.forEach(k => {
+      const row = el('div', 'result-line');
+      row.append(el('span', '', k), el('strong', '', fmt(totals[k])));
+      const bar = el('div', 'bar');
+      const fill = el('div');
+      fill.style.width = (totals[k] / max * 100).toFixed(1) + '%';
+      bar.append(fill);
+      box.append(row, bar);
+    });
+  }
+
+  $('d-date').value = todayStr();
+  $('d-add').addEventListener('click', () => {
+    const amount = num($('d-amount').value);
+    if (amount <= 0) { flash('Summani kiriting'); return; }
+    S.daily.push({
+      id: uid(),
+      date: $('d-date').value || todayStr(),
+      cat: $('d-cat').value,
+      amount: amount,
+      note: $('d-note').value.trim().slice(0, 120)
+    });
+    $('d-amount').value = '';
+    $('d-note').value = '';
+    save('Qo\'shildi');
+    renderDaily(); renderKpis();
+  });
+
+  /* ---------- Jamg'armalar ---------- */
+  function renderGoals() {
+    const list = $('g-list');
+    list.textContent = '';
+    $('g-empty').style.display = S.goals.length ? 'none' : 'block';
+    S.goals.forEach(g => {
+      const card = el('div', 'goal');
+      const head = el('div', 'goal-head');
+      head.append(el('strong', '', g.name));
+      const del = el('button', 'btn del', '×');
+      del.addEventListener('click', () => {
+        S.goals = S.goals.filter(x => x.id !== g.id);
+        save('O\'chirildi'); renderGoals();
+      });
+      head.append(del);
+
+      const pct = g.target > 0 ? Math.min(100, g.saved / g.target * 100) : 0;
+      const bar = el('div', 'bar');
+      const fill = el('div');
+      fill.style.width = pct.toFixed(1) + '%';
+      bar.append(fill);
+
+      const info = el('div', 'muted',
+        fmt(g.saved) + ' / ' + fmt(g.target) + ' (' + pct.toFixed(0) + '%)');
+
+      let eta = 'Oylik qo\'shim kiritilmagan';
+      if (g.saved >= g.target) eta = 'Maqsadga erishildi';
+      else if (g.monthly > 0) eta = 'Maqsadga taxminan ' + Math.ceil((g.target - g.saved) / g.monthly) + ' oy qoldi';
+
+      const actions = el('div', 'goal-actions');
+      const add = el('button', 'btn small ghost', 'Oylik qo\'shimni qo\'shish');
+      add.addEventListener('click', () => {
+        g.saved += g.monthly;
+        save('Qo\'shildi'); renderGoals();
+      });
+      if (!g.monthly) add.disabled = true;
+      actions.append(add);
+
+      card.append(head, bar, info, el('div', 'muted', eta), actions);
+      list.append(card);
+    });
+  }
+
+  $('g-add').addEventListener('click', () => {
+    const name = $('g-name').value.trim();
+    const target = num($('g-target').value);
+    if (!name || target <= 0) { flash('Nomi va maqsadni kiriting'); return; }
+    S.goals.push({
+      id: uid(),
+      name: name.slice(0, 80),
+      target: target,
+      saved: num($('g-saved').value),
+      monthly: num($('g-monthly').value)
+    });
+    ['g-name', 'g-target', 'g-saved', 'g-monthly'].forEach(i => $(i).value = '');
+    save('Qo\'shildi'); renderGoals();
+  });
+
+  /* Foiz hisobi (oylik kapitallashtirish) */
+  function renderCompound() {
+    const P = num($('c-p').value);
+    const M = num($('c-m').value);
+    const r = num($('c-r').value) / 100 / 12;
+    const n = Math.max(1, Math.round(num($('c-y').value))) * 12;
+    let fv;
+    if (r > 0) {
+      fv = P * Math.pow(1 + r, n) + M * ((Math.pow(1 + r, n) - 1) / r);
+    } else {
+      fv = P + M * n;
+    }
+    const invested = P + M * n;
+    $('c-inv').textContent = fmt(invested);
+    $('c-gain').textContent = fmt(Math.max(0, fv - invested));
+    $('c-fv').textContent = fmt(fv);
+  }
+  ['c-p', 'c-m', 'c-r', 'c-y'].forEach(i => $(i).addEventListener('input', renderCompound));
+
+  /* ---------- Eslatmalar ---------- */
+  function renderNotes() {
+    const list = $('n-list');
+    list.textContent = '';
+    const rows = S.notes.slice().sort((a, b) => b.id.localeCompare(a.id));
+    $('n-empty').style.display = rows.length ? 'none' : 'block';
+    rows.forEach(n => {
+      const box = el('div', 'note');
+      box.append(el('p', '', n.text));
+      const row = el('div', 'row');
+      row.append(el('span', 'muted', n.date));
+      const del = el('button', 'btn del', '×');
+      del.addEventListener('click', () => {
+        S.notes = S.notes.filter(x => x.id !== n.id);
+        save('O\'chirildi'); renderNotes();
+      });
+      row.append(del);
+      box.append(row);
+      list.append(box);
+    });
+  }
+
+  $('n-add').addEventListener('click', () => {
+    const text = $('n-text').value.trim();
+    if (!text) { flash('Matn kiriting'); return; }
+    S.notes.push({ id: uid(), text: text.slice(0, 2000), date: todayStr() });
+    $('n-text').value = '';
+    save('Saqlandi'); renderNotes();
+  });
+
+  /* ---------- Ishga tushirish ---------- */
+  load();
+  $('income').value = S.income;
+  $('fixed').value = S.fixed;
+  renderKpis();
+  renderDaily();
+  renderGoals();
+  renderCompound();
+  renderNotes();
+})();
+</script>
+
+</body>
+</html>
